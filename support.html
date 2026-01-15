@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Epitaph – Support</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b1220;
+        --card: rgba(255, 255, 255, 0.06);
+        --text: #f9fafb;
+        --muted: rgba(249, 250, 251, 0.7);
+        --border: rgba(148, 163, 184, 0.22);
+        --link: #93c5fd;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #ffffff;
+          --card: #f8fafc;
+          --text: #0f172a;
+          --muted: rgba(15, 23, 42, 0.7);
+          --border: rgba(15, 23, 42, 0.12);
+          --link: #2563eb;
+        }
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji",
+          "Segoe UI Emoji";
+        background: var(--bg);
+        color: var(--text);
+      }
+      main {
+        max-width: 860px;
+        padding: 18px 16px 56px;
+        margin: 0 auto;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+      }
+      a {
+        color: var(--link);
+        text-decoration: none;
+        font-weight: 800;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .card {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 14px;
+        padding: 16px;
+      }
+      .body {
+        white-space: pre-wrap;
+        line-height: 1.55;
+        font-size: 15px;
+      }
+      .lang {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .lang button {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        border-radius: 999px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-weight: 800;
+      }
+      .lang button[aria-pressed="true"] {
+        background: rgba(148, 163, 184, 0.22);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="title">Support</h1>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+          <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        </div>
+      </header>
+
+      <p><a id="back" href="./index.html">← Back</a></p>
+
+      <section class="card">
+        <div class="body" id="body"></div>
+      </section>
+    </main>
+
+    <script>
+      const TEXT = {
+        en: { title: "Support", back: "← Back", body: "Contact: support@example.com" },
+        ja: { title: "サポート", back: "← 戻る", body: "連絡先: support@example.com" },
+        zh: { title: "支持与联系", back: "← 返回", body: "联系邮箱：support@example.com" },
+      };
+
+      function getLang() {
+        const url = new URL(window.location.href);
+        const q = (url.searchParams.get("lang") || "").toLowerCase();
+        if (q === "ja" || q === "zh" || q === "en") return q;
+        const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+        if (nav === "ja" || nav === "zh" || nav === "en") return nav;
+        return "en";
+      }
+
+      function setLang(lang) {
+        const t = TEXT[lang] || TEXT.en;
+        document.getElementById("title").textContent = t.title;
+        document.title = `Epitaph – ${t.title}`;
+        document.getElementById("body").textContent = t.body;
+        document.getElementById("back").textContent = t.back;
+        document.getElementById("back").setAttribute("href", `./index.html?lang=${encodeURIComponent(lang)}`);
+
+        document.querySelectorAll("button[data-lang]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
+        });
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        window.history.replaceState({}, "", url.toString());
+      }
+
+      document.querySelectorAll("button[data-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => setLang(btn.getAttribute("data-lang")));
+      });
+
+      setLang(getLang());
+    </script>
+  </body>
+</html>
+
